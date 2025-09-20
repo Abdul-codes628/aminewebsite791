@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Anime</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #050505, #0a0a0f, #000);
+      color: #0ff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      padding: 40px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 30px;
+      text-shadow: 0 0 20px #0ff, 0 0 40px #0ff;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #0ff, 0 0 20px #0ff; }
+      to   { text-shadow: 0 0 20px #00f6ff, 0 0 50px #00f6ff; }
+    }
+
+    .upload-box {
+      border: 2px dashed #0ff;
+      border-radius: 20px;
+      padding: 60px 40px;
+      margin: 20px auto;
+      width: 90%;
+      max-width: 500px;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.4);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .upload-box:hover {
+      border-color: #00f6ff;
+      box-shadow: 0 0 35px rgba(0, 255, 255, 0.7);
+      transform: scale(1.02);
+    }
+
+    .upload-box p {
+      font-size: 1.3rem;
+      opacity: 0.9;
+    }
+
+    input[type=file] {
+      display: none;
+    }
+
+    .progress-container {
+      margin-top: 25px;
+      width: 100%;
+      max-width: 500px;
+      background: rgba(20, 20, 20, 0.8);
+      border-radius: 15px;
+      overflow: hidden;
+      display: none;
+      box-shadow: 0 0 15px #0ff inset;
+    }
+
+    .progress-bar {
+      height: 25px;
+      background: linear-gradient(90deg, #0ff, #00f6ff, #0f0);
+      background-size: 300% 100%;
+      width: 0%;
+      text-align: center;
+      color: #000;
+      font-size: 14px;
+      font-weight: bold;
+      line-height: 25px;
+      animation: progressGlow 2s linear infinite;
+      transition: width 0.2s ease;
+    }
+
+    @keyframes progressGlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    .status {
+      margin-top: 25px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      text-shadow: 0 0 10px #0ff;
+    }
+
+    a {
+      color: #00f6ff;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    a:hover {
+      text-shadow: 0 0 15px #0ff, 0 0 30px #00f6ff;
+    }
+  </style>
+</head>
+<body>
+  <h1>🚀 Upload Anime Video</h1>
+
+  <label class="upload-box" for="fileInput">
+    <p>🎬 Click or Drag & Drop to Upload Instantly</p>
+    <input type="file" id="fileInput" accept="video/*">
+  </label>
+
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar">0%</div>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const uploadBox = document.querySelector(".upload-box");
+    const progressContainer = document.querySelector(".progress-container");
+    const progressBar = document.getElementById("progressBar");
+    const status = document.getElementById("status");
+
+    // Drag & drop support
+    uploadBox.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      uploadBox.style.borderColor = "#0f0";
+    });
+
+    uploadBox.addEventListener("dragleave", () => {
+      uploadBox.style.borderColor = "#0ff";
+    });
+
+    uploadBox.addEventListener("drop", (e) => {
+      e.preventDefault();
+      uploadBox.style.borderColor = "#0ff";
+      const file = e.dataTransfer.files[0];
+      if (file) autoUpload(file);
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (file) autoUpload(file);
+    });
+
+    function autoUpload(file) {
+      progressContainer.style.display = "block";
+      status.innerText = "Uploading...";
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/upload");
+
+      xhr.upload.addEventListener("progress", (e) => {
+        if (e.lengthComputable) {
+          const percent = Math.round((e.loaded / e.total) * 100);
+          progressBar.style.width = percent + "%";
+          progressBar.textContent = percent + "%";
+        }
+      });
+
+      xhr.onload = () => {
+        if (xhr.status === 200) {
+          const res = JSON.parse(xhr.responseText);
+          status.innerHTML = `✅ Uploaded: <a href="${res.url}" target="_blank">Watch Video</a>`;
+          progressBar.style.width = "100%";
+          progressBar.textContent = "Done";
+        } else {
+          status.innerText = "❌ Upload failed!";
+        }
+      };
+
+      xhr.send(formData);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anime Videos</title>
+  <style>
+    body { background:#0d0d0d; color:#0ff; font-family:Arial; text-align:center; }
+    h1 { color:#0ff; text-shadow:0 0 10px #0ff; }
+    .video-list { display:flex; flex-wrap:wrap; justify-content:center; gap:20px; }
+    video { width:300px; border:2px solid #0ff; border-radius:10px; box-shadow:0 0 20px #0ff; }
+  </style>
+</head>
+<body>
+  <h1>Anime Video Library</h1>
+  <div class="video-list" id="videoList"></div>
+
+  <script>
+    async function loadVideos() {
+      const res = await fetch("/api/list");
+      const videos = await res.json();
+      const list = document.getElementById("videoList");
+      list.innerHTML = "";
+      videos.forEach(v => {
+        const vid = document.createElement("video");
+        vid.src = v.url;
+        vid.controls = true;
+        list.appendChild(vid);
+      });
+    }
+    loadVideos();
+  </script>
+</body>
+</html>
